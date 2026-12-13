@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hokulani Topping · My Loʻi</title>
+  <title>Hōkūlani Topping · My Loʻi</title>
   <style>
     :root {
       --paper: #f6f1e4;
@@ -381,7 +381,7 @@
   <main class="page">
     <header class="site">
       <h1>Welcome to the Loʻi!</h1>
-      <p>Hokulani Topping · MCS, University of Hawaiʻi at Mānoa</p>
+      <p>Hōkūlani Topping · MCS, University of Hawaiʻi at Mānoa</p>
     </header>
 
 
@@ -397,8 +397,8 @@
         <!-- plots are added here by the script below -->
         <div class="me">
           <!-- To use a real photo instead of the stick figure, replace the <svg> below with:
-               <img src="me.jpg" alt="Hokulani Topping"> -->
-          <svg viewBox="0 0 160 215" role="img" aria-label="Cartoon of Hokulani holding a surfboard and waving">
+               <img src="me.jpg" alt="Hōkūlani Topping"> -->
+          <svg viewBox="0 0 160 215" role="img" aria-label="Cartoon of Hōkūlani holding a surfboard and waving">
             <defs>
               <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stop-color="#4a2f1c" />
@@ -469,9 +469,8 @@
               <path d="M61 68 Q 70 79 79 68 Z" fill="#fff" stroke-width="1.8" />
             </g>
           </svg>
-          <h2>Aloha, I'm Hokulani</h2>
-          <!-- TODO: finish your intro ("I'm a software engineer who builds projects from ...") -->
-          <p>Each plot is an area of my work. Click one to see what's growing.</p>
+          <h2>Aloha everyone!</h2>
+          <p>My name is Hōkūlani Topping and I am a Masters student at UH Mānoa and currently working as a software developer for Purple Maiʻa. Click on a plot and go through my projects!</p>
         </div>
       </div>
       <p class="hint">Click a loʻi to see its projects.</p>
@@ -700,7 +699,7 @@
     function renderLoi(loi) {
       document.getElementById("loi-title").textContent = loi.name;
       document.getElementById("loi-blurb").textContent = loi.blurb || "";
-      document.title = `${loi.name} · Hokulani's Loʻi`;
+      document.title = `${loi.name} · Hōkūlani's Loʻi`;
 
       const field = document.getElementById("loi");
       field.innerHTML = "";
@@ -780,7 +779,7 @@
         renderLoi(loi);
         window.scrollTo(0, 0);
       } else {
-        document.title = "Hokulani Topping · My Loʻi";
+        document.title = "Hōkūlani Topping · My Loʻi";
       }
     }
 

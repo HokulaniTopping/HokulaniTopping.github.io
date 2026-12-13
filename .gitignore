@@ -1,0 +1,6 @@
+# Publish only the site. Everything else in this folder stays local.
+*
+!.gitignore
+!index.html
+!hseo/
+!hseo/*.html

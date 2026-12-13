@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hokulani Topping · My Loʻi</title>
+  <style>
+    :root {
+      --paper: #f6f1e4;
+      --ink: #2b3a32;
+      --muted: #6b7b70;
+      --bank: #6c9a3e;        /* grassy kuāuna (bank) */
+      --bank-dark: #4f7a2c;
+      --grass: #86b552;
+      --grass-light: #9cc766;
+      --water: #b0936f;       /* muddy loʻi water */
+      --water-deep: #866a4c;
+      --leaf-dark: #2c5a24;
+      --stem: #7aa356;
+      --accent: #f2d36b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 28px 4vw 48px;
+      background: linear-gradient(180deg, #dfeaea 0, #eef0e4 260px, var(--paper) 520px);
+    }
+
+    /* mountain ridge behind the farm */
+    .ridge { display: block; width: 100%; height: 100px; margin-bottom: -1px; }
+
+    .page { max-width: 1100px; margin: 0 auto; }
+
+    header.site {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      margin-bottom: 24px;
+    }
+
+    header.site h1 {
+      margin: 0;
+      font: 600 clamp(26px, 4vw, 40px)/1.1 Georgia, "Times New Roman", serif;
+    }
+
+    header.site p { margin: 0; color: var(--muted); }
+
+    /* ---------- Views ---------- */
+    .view[hidden] { display: none; }
+
+    /* ---------- Frame 1: the farm ---------- */
+    .farm {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(170px, 220px) minmax(0, 1fr);
+      grid-template-rows: 1fr 1fr;
+      grid-template-areas:
+        "school   me  pm"
+        "hseo     me  personal";
+      gap: 28px 20px;
+      align-items: stretch;
+      padding: 28px;
+      border-radius: 0 0 28px 28px;
+      background:
+        radial-gradient(circle at 12% 30%, #ffffff18 0 3px, transparent 4px) 0 0 / 34px 34px,
+        linear-gradient(180deg, var(--grass-light), var(--grass));
+      box-shadow: inset 0 -10px 0 #00000012;
+    }
+
+    .plot {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 230px;
+      padding: 28px 22px 22px;
+      text-decoration: none;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 28% 22%, #ffffff30 0 12%, transparent 13%),
+        radial-gradient(ellipse at 75% 80%, #ffffff1c 0 9%, transparent 10%),
+        linear-gradient(170deg, var(--water), var(--water-deep));
+      border: 6px solid var(--bank);
+      box-shadow: inset 0 8px 14px #00000040;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    /* hand-drawn, slightly wobbly plot shapes */
+    .plot[data-area="school"]   { grid-area: school;   border-radius: 46% 38% 30% 52% / 34% 44% 40% 38%; }
+    .plot[data-area="pm"]       { grid-area: pm;       border-radius: 30% 48% 44% 36% / 40% 36% 42% 34%; }
+    .plot[data-area="hseo"]     { grid-area: hseo;     border-radius: 28% 40% 48% 34% / 30% 40% 36% 44%; }
+    .plot[data-area="personal"] { grid-area: personal; border-radius: 42% 30% 36% 50% / 36% 30% 44% 40%; }
+
+    .plot:hover, .plot:focus-visible {
+      transform: translateY(-3px);
+      box-shadow: inset 0 8px 14px #00000040, 0 0 0 4px var(--accent);
+      outline: none;
+    }
+
+    .plot-field { display: grid; gap: 0; }
+
+    .plot-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0;
+    }
+
+    .plot-row svg { width: 42px; height: 46px; margin: 0 -2px; }
+    .plot-row svg:nth-child(even) { width: 38px; height: 42px; }
+
+    .plot-name {
+      font: 600 19px Georgia, serif;
+      background: #fffaf0e8;
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    .plot-count { font-size: 13px; color: #fff; text-shadow: 0 1px 2px #0007; margin-top: -8px; }
+
+    .me {
+      grid-area: me;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      align-self: center;
+      padding: 16px 12px;
+      border-radius: 20px;
+      background: #fffaf0ee;
+      box-shadow: 0 4px 0 #0000001a;
+    }
+
+    .me svg { width: 150px; height: auto; }
+    .me img { width: 120px; height: auto; }
+
+    .me img { border-radius: 50%; }
+
+    .me h2 {
+      margin: 10px 0 6px;
+      font: 600 20px Georgia, serif;
+    }
+
+    .me p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .hint {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 28px;
+      font-size: 14px;
+    }
+
+    /* ---------- Frame 2: inside one loʻi ---------- */
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding: 8px 14px;
+      border: 2px solid var(--bank-dark);
+      border-radius: 999px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 14px;
+      background: #fffaf0;
+    }
+
+    .back:hover, .back:focus-visible { background: #fff1d6; outline: none; }
+
+    .loi-title {
+      margin: 0 0 4px;
+      font: 600 clamp(24px, 3.5vw, 34px) Georgia, serif;
+    }
+
+    .loi-blurb { margin: 0 0 22px; color: var(--muted); }
+
+    .loi {
+      padding: 46px clamp(16px, 4vw, 48px) 34px;
+      background:
+        radial-gradient(ellipse at 18% 20%, #ffffff2c 0 9%, transparent 10%),
+        radial-gradient(ellipse at 82% 75%, #ffffff22 0 7%, transparent 8%),
+        linear-gradient(170deg, var(--water), var(--water-deep));
+      border: 16px solid var(--grass);
+      border-radius: 34px 48px 40px 30px / 40px 30px 46px 36px;
+      box-shadow: inset 0 10px 18px #00000045, 0 0 0 5px var(--bank-dark);
+    }
+
+    .loi-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 0 8px;
+      margin-bottom: 40px;
+    }
+
+    .loi-row:last-child { margin-bottom: 10px; }
+
+    .kalo {
+      position: relative;
+      display: block;
+      width: clamp(70px, 15vw, 130px);
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .kalo svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+    .kalo .sway {
+      transform-box: view-box;
+      transform-origin: 50px 104px;
+      transition: transform .25s ease;
+    }
+
+    .kalo:hover .sway, .kalo:focus-visible .sway { transform: rotate(-4deg) scale(1.07); }
+    .kalo:focus-visible { outline: none; }
+    .kalo:focus-visible .leaf-shape { stroke: var(--accent); stroke-width: 2.5; }
+
+    .kalo.no-link { cursor: default; }
+    .kalo.no-link svg { filter: saturate(.5) brightness(1.1); }
+
+    .tip {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translate(-50%, 4px);
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 13px;
+      line-height: 1.35;
+      width: max-content;
+      max-width: 250px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .15s ease, transform .15s ease;
+      z-index: 5;
+    }
+
+    .tip strong { display: block; font-size: 14px; }
+    .tip .about { display: block; margin-top: 4px; opacity: .85; font-size: 12px; }
+    .tip small { display: block; margin-top: 6px; opacity: .7; font-size: 11px; }
+    .tip .note { display: block; margin-top: 6px; font-size: 11px; color: var(--accent); }
+
+    /* keep tooltips on screen for plants at the ends of a row */
+    .loi-row .kalo:first-child .tip { left: 0; transform: translate(0, 4px); }
+    .loi-row .kalo:last-child .tip { left: auto; right: 0; transform: translate(0, 4px); }
+    .loi-row .kalo:first-child:hover .tip, .loi-row .kalo:first-child:focus-visible .tip,
+    .loi-row .kalo:last-child:hover .tip, .loi-row .kalo:last-child:focus-visible .tip { transform: none; }
+
+    .kalo:hover .tip, .kalo:focus-visible .tip {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .empty-note { text-align: center; color: var(--muted); padding: 30px 0; }
+
+    /* ---------- Shared kalo colors ---------- */
+    .leaf-shape { fill: url(#leafGrad); stroke: var(--leaf-dark); stroke-width: 1.2; stroke-linejoin: round; }
+    .leaf-back .leaf-shape { fill: url(#leafGradBack); }
+    .vein { fill: none; stroke: #cfe6a8; stroke-width: 1.1; stroke-linecap: round; opacity: .85; }
+    .stem { fill: none; stroke: var(--stem); stroke-width: 3.2; stroke-linecap: round; }
+    .ripple { fill: none; stroke: #ffffff55; stroke-width: 1.5; }
+
+    /* ---------- Full-screen layout ---------- */
+    body {
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: linear-gradient(180deg, #dfeaea 0, #eef0e4 220px);
+    }
+    .page { max-width: none; width: 100%; flex: 1; display: flex; flex-direction: column; }
+    header.site { padding: 22px 4vw 0; margin-bottom: 6px; }
+    .view { flex: 1; display: flex; flex-direction: column; position: relative; }
+    .ridge { flex: none; height: clamp(70px, 12vh, 130px); }
+
+    .farm {
+      flex: 1;
+      border-radius: 0;
+      padding: 3vh 4vw 64px;
+      gap: 3vh 2.5vw;
+      grid-template-columns: minmax(0, 1fr) minmax(180px, 240px) minmax(0, 1fr);
+    }
+    .plot { min-height: 0; }
+    .plot-row svg { width: clamp(42px, 4.2vw, 68px); height: auto; }
+    .plot-row svg:nth-child(even) { width: clamp(38px, 3.8vw, 62px); height: auto; }
+
+    #farm-view > .hint,
+    #loi-view > .hint {
+      position: absolute;
+      left: 0; right: 0; bottom: 20px;
+      margin: 0;
+      color: #fff;
+      text-shadow: 0 1px 3px #0009;
+      pointer-events: none;
+    }
+
+    #loi-view > .hint { bottom: calc(clamp(14px, 2.5vw, 32px) + 16px); }
+    #loi-view > .back { align-self: flex-start; margin: 4px 4vw 12px; }
+    .loi-title, .loi-blurb { padding: 0 4vw; }
+    .loi-blurb { margin-bottom: 16px; }
+    .loi {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      padding: 7vh 5vw 9vh;
+      border: clamp(14px, 2.5vw, 32px) solid var(--grass);
+      border-radius: 0;
+      box-shadow: inset 0 10px 18px #00000045;
+    }
+    .loi-row { margin-bottom: 0; }
+    .kalo { width: clamp(80px, 14vw, 180px); }
+
+    /* ---------- Small screens ---------- */
+    @media (max-width: 720px) {
+      .farm {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: auto auto auto;
+        grid-template-areas:
+          "me       me"
+          "school   pm"
+          "hseo     personal";
+        gap: 18px 14px;
+        grid-template-rows: auto 1fr 1fr;
+      }
+      .plot { min-height: 170px; padding: 18px 10px 16px; }
+      .farm { padding: 16px 16px 56px; }
+      .plot-row svg { width: 28px; }
+      .plot-row svg:nth-child(even) { width: 25px; }
+      .plot-row svg { width: 28px; height: 31px; }
+      .plot-row svg:nth-child(even) { width: 25px; height: 28px; }
+      .plot-name { font-size: 16px; text-align: center; }
+      .me p { max-width: 34ch; }
+      .loi-row { margin-bottom: 30px; }
+      .loi { border-width: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- shared leaf colors used by every kalo -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#8cc463" />
+        <stop offset="1" stop-color="#3d7c30" />
+      </linearGradient>
+      <linearGradient id="leafGradBack" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#5f9a45" />
+        <stop offset="1" stop-color="#2f6526" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <main class="page">
+    <header class="site">
+      <h1>Welcome to the Loʻi!</h1>
+      <p>Hokulani Topping · MCS, University of Hawaiʻi at Mānoa</p>
+    </header>
+
+
+    <!-- FRAME 1: the farm -->
+    <section id="farm-view" class="view" aria-label="Loʻi farm: my areas of work">
+    <!-- mountain ridge -->
+      <svg class="ridge" viewBox="0 0 1100 90" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#b9cfc6" d="M0 90 L0 60 C 60 50, 110 30, 160 38 C 210 46, 240 20, 300 14 C 340 10, 360 40, 420 44 C 480 48, 520 30, 580 34 C 640 38, 690 58, 760 50 C 830 42, 860 22, 930 26 C 990 30, 1040 50, 1100 46 L1100 90 Z" />
+        <path fill="#8fb08a" d="M0 90 L0 74 C 80 70, 140 56, 210 60 C 270 64, 310 50, 345 26 C 365 10, 375 2, 386 4 C 398 8, 412 30, 440 46 C 460 56, 500 62, 580 64 C 660 66, 720 54, 800 60 C 880 66, 960 58, 1040 66 L1100 68 L1100 90 Z" />
+        <path fill="#9cc766" d="M0 90 L0 82 C 120 78, 260 84, 380 78 C 520 72, 640 82, 780 80 C 900 78, 1000 84, 1100 80 L1100 90 Z" />
+      </svg>
+      <div class="farm" id="farm">
+        <!-- plots are added here by the script below -->
+        <div class="me">
+          <!-- To use a real photo instead of the stick figure, replace the <svg> below with:
+               <img src="me.jpg" alt="Hokulani Topping"> -->
+          <svg viewBox="0 0 160 215" role="img" aria-label="Cartoon of Hokulani holding a surfboard and waving">
+            <defs>
+              <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#4a2f1c" />
+                <stop offset=".45" stop-color="#6e4a2e" />
+                <stop offset="1" stop-color="#d4ab76" />
+              </linearGradient>
+            </defs>
+            <g stroke="#3a2a20" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+              <!-- shadow on the grass -->
+              <ellipse cx="80" cy="206" rx="46" ry="6" fill="#00000022" stroke="none" />
+
+              <!-- surfboard (behind her) -->
+              <g transform="rotate(10 122 118)">
+                <!-- shortboard: pointy nose, rounded tail, thin stringer, fins -->
+                <path d="M128 158 C 136 160, 142 166, 145 174 L 130 176 Z" fill="#4fb0c6" />
+                <path d="M123 62 C 134 80, 137 110, 136 148 C 135 176, 130 194, 123 197 C 116 194, 111 176, 110 148 C 109 110, 112 80, 123 62 Z" fill="#fdf7e8" />
+                <path d="M123 70 V192" stroke="#4fb0c6" stroke-width="1.5" />
+                <path d="M112 128 C 118 124, 128 124, 135 128" fill="none" stroke="#4fb0c6" stroke-width="4" />
+              </g>
+
+              <!-- hair, back layer -->
+              <path d="M46 56 C 42 18, 98 18, 94 56 C 95 88, 96 114, 94 132 C 90 136, 86 131, 82 135 L 58 135 C 54 131, 50 136, 46 132 C 44 114, 45 88, 46 56 Z" fill="url(#hairGrad)" />
+
+              <!-- legs -->
+              <path d="M62 148 L 59 198 M78 148 L 81 198" stroke="#3a2a20" stroke-width="11" />
+              <path d="M62 148 L 59 198 M78 148 L 81 198" stroke="#d9a47a" stroke-width="7.5" />
+
+              <!-- neck + body -->
+              <rect x="64" y="78" width="12" height="14" fill="#d9a47a" />
+              <path d="M53 94 C 56 88, 84 88, 87 94 L 85 140 C 84 152, 56 152, 55 140 Z" fill="#d9a47a" />
+
+              <!-- bikini -->
+              <path d="M56 104 Q 63 95 69 104 Q 63 113 56 104 Z" fill="#ef7a66" />
+              <path d="M71 104 Q 77 95 84 104 Q 77 113 71 104 Z" fill="#ef7a66" />
+              <path d="M62 97 L 66 86 M78 97 L 74 86" stroke="#ef7a66" stroke-width="1.6" />
+              <path d="M55 137 L 85 137 L 81 148 Q 70 154 59 148 Z" fill="#ef7a66" />
+
+              <!-- gold necklace -->
+              <path d="M64 88 Q 70 95 76 88" fill="none" stroke="#d6a93a" stroke-width="1.5" />
+
+              <!-- waving arm -->
+              <path d="M55 96 L 40 82 L 36 60" fill="none" stroke="#3a2a20" stroke-width="10" />
+              <path d="M55 96 L 40 82 L 36 60" fill="none" stroke="#d9a47a" stroke-width="6.5" />
+              <circle cx="36" cy="57" r="5.5" fill="#d9a47a" />
+
+              <!-- arm around the surfboard -->
+              <path d="M85 96 L 98 120 L 114 118" fill="none" stroke="#3a2a20" stroke-width="10" />
+              <path d="M85 96 L 98 120 L 114 118" fill="none" stroke="#d9a47a" stroke-width="6.5" />
+              <circle cx="116" cy="117" r="5.5" fill="#d9a47a" />
+
+              <!-- face -->
+              <ellipse cx="70" cy="58" rx="22" ry="24" fill="#e2b088" />
+
+              <!-- hair, front: center part + long strands over the shoulders -->
+              <path d="M70 34 C 56 34, 47 44, 46 60 C 45 84, 46 108, 50 130 L 57 128 C 53 106, 52 84, 54 62 C 56 48, 62 41, 70 37 C 78 41, 84 48, 86 62 C 88 84, 87 106, 83 128 L 90 130 C 94 108, 95 84, 94 60 C 93 44, 84 34, 70 34 Z" fill="url(#hairGrad)" />
+
+              <!-- eyes, brows, nose stud, cheeks, smile -->
+              <g stroke="none">
+                <ellipse cx="62" cy="58" rx="2.8" ry="3.4" fill="#2a1d14" />
+                <ellipse cx="78" cy="58" rx="2.8" ry="3.4" fill="#2a1d14" />
+                <circle cx="63" cy="57" r="1" fill="#fff" />
+                <circle cx="79" cy="57" r="1" fill="#fff" />
+                <ellipse cx="57" cy="67" rx="4.5" ry="2.6" fill="#f08b8b" opacity=".45" />
+                <ellipse cx="83" cy="67" rx="4.5" ry="2.6" fill="#f08b8b" opacity=".45" />
+                <circle cx="73.5" cy="64" r="1" fill="#d6a93a" />
+              </g>
+              <path d="M58 52 Q 62 50 66 51.5 M74 51.5 Q 78 50 82 52" fill="none" stroke-width="1.5" />
+              <path d="M61 68 Q 70 79 79 68 Z" fill="#fff" stroke-width="1.8" />
+            </g>
+          </svg>
+          <h2>Aloha, I'm Hokulani</h2>
+          <!-- TODO: finish your intro ("I'm a software engineer who builds projects from ...") -->
+          <p>Each plot is an area of my work. Click one to see what's growing.</p>
+        </div>
+      </div>
+      <p class="hint">Click a loʻi to see its projects.</p>
+    </section>
+
+    <!-- FRAME 2: inside one loʻi -->
+    <section id="loi-view" class="view" aria-label="Projects in this loʻi" hidden>
+      <a class="back" href="#">← Back to the farm</a>
+      <h2 class="loi-title" id="loi-title"></h2>
+      <p class="loi-blurb" id="loi-blurb"></p>
+      <div class="loi" id="loi"></div>
+      <p class="hint">Hover over a kalo to see the project. Click it to open the demo.</p>
+    </section>
+  </main>
+
+  <script>
+    /* =====================================================================
+       EDIT YOUR PROJECTS HERE
+       - Each loʻi (plot) is one area of your work.
+       - Add `hidden: true` to a loʻi to keep it off the site for now.
+       - Each project becomes one kalo plant.
+       - `about` is a short line shown when someone hovers over the plant.
+       - `note` (optional) adds a small 🔒 line, e.g. for private repos.
+       - Put the demo link in `url`. GitHub links are labeled "view the code".
+         Leave it "" if you don't have one yet
+         (the plant will show "demo coming soon" and won't be clickable).
+       ===================================================================== */
+    const ALL_LOI = [
+      {
+        id: "school",
+        name: "School",
+        blurb: "Coursework from ICS 601 and ICS 603 at UH Mānoa.",
+        projects: [
+          {
+            name: "Auditable AI Token Usage Analysis · ICS 603 HW 1",
+            about: "Analyzed model-call logs in Python to estimate token usage and cost, and checked the results against known totals and edge cases.",
+            url: "https://github.com/HokulaniTopping/ics-603-monorepo/tree/main/assignment-1",
+            note: "Private repo (course staff access)",
+          },
+          {
+            name: "Build Your Own LLM Chat App · ICS 603 HW 2",
+            about: "A web chat app with conversation history, model selection, an editable system prompt and file attachments, built on FastAPI and Pydantic.",
+            url: "https://github.com/HokulaniTopping/ics-603-monorepo/tree/main/assignment-2",
+            note: "Private repo (course staff access)",
+          },
+          {
+            name: "Test and Restructure Your Chat App · ICS 603 HW 3",
+            about: "Added unit, integration and browser tests to the chat app, restructured it, and ran the checks in GitHub Actions.",
+            url: "https://github.com/HokulaniTopping/ics-603-monorepo/tree/main/assignment-3",
+            note: "Private repo (course staff access)",
+          },
+          {
+            name: "Grant Finder · ICS 603 Final Project",
+            about: "Helps Hawaiʻi nonprofits find grants they can apply for, see why each one fits, and track their applications. Deployed on Google Cloud Run.",
+            url: "https://grant-finder-432082080981.us-west1.run.app/",
+          },
+          {
+            name: "Scribe: AI and the Transformation of Work",
+            about: "My ICS 601 scribe on Sanjiv Nathwani's Nov 18 talk about how AI is reshaping work, and what it means for early-career workers.",
+            url: "https://docs.google.com/document/d/1X1fFpULuh53fEafPYZVHeoOb8ydsTqvOPjdf6oJamhY/view",
+          },
+          {
+            name: "Reflection: AI and the Transformation of Work",
+            about: "What stuck with me from Sanjiv's talk: rethinking workflows around AI, and what it means for me as an early-career software engineer.",
+            url: "https://docs.google.com/document/d/1PieaBO2I2oHTTbjy7-5DgtMZnXakONNiF_lwKcb3gK4/view",
+          },
+        ],
+      },
+      {
+        id: "purple-maia",
+        name: "Purple Maiʻa",
+        blurb: "Work with Purple Maiʻa.",
+        projects: [
+          {
+            name: "Bill Tracker",
+            about: "Tracks legislative bills for admins, interns and advisors, with role-based permissions and approval of each change.",
+            url: "https://bill-tracker.sandbox.purplemaia.org/",
+          },
+          {
+            name: "Makaliʻi Metrics Dashboard",
+            about: "Soil testing results from the first soil testing lab in Hawaiʻi.",
+            url: "https://dev-makalii-metrics.sandbox.purplemaia.org/",
+          },
+          {
+            name: "Offline Sync for Expo Apps",
+            about: "A reusable offline-first sync layer for Expo apps, built on PowerSync, with a demo app and self-hostable backend.",
+            url: "https://github.com/HokulaniTopping/offline-expo",
+          },
+          {
+            name: "Uluhoku",
+            about: "Helps Kōkua Kalihi Valley practitioners turn class transcripts into cited moʻolelo, organized by the Pilinahā framework.",
+            url: "https://github.com/PurpleMaia/uluhoku-kkv",
+          },
+          {
+            name: "Data ʻAuwai",
+            about: "Brings community events together in one place.",
+            url: "https://github.com/PurpleMaia/data-auwai",
+          },
+        ],
+      },
+      {
+        id: "hseo",
+        name: "HSEO",
+        blurb: "Work with the Hawaiʻi State Energy Office.",
+        projects: [
+          {
+            name: "Energy Data Charts",
+            about: "Updated the charts on HSEO's Energy Data page with recent data and removed outdated ones.",
+            url: "https://energy.hawaii.gov/energy-data/",
+          },
+          {
+            name: "Engage Reliability Planner",
+            about: "Interactive prototype adding GridPath to Engage: reserves, capacity credit, a pathway to 2045 and plant retirements. Dummy data.",
+            url: "hseo/reliability-planner.html",
+          },
+          {
+            name: "Engage Plan Explorer",
+            about: "Interactive prototype adding PyPSA to Engage: near-cheapest alternative plans, a grid power-flow check and uncertain futures. Dummy data.",
+            url: "hseo/plan-explorer.html",
+          },
+          {
+            name: "Model Backend Switcher",
+            about: "Wireframe for running the same Engage scenario on Calliope, GridPath or PyPSA, or comparing all three side by side.",
+            url: "hseo/model-backend-switcher.html",
+          },
+        ],
+      },
+      {
+        id: "personal",
+        name: "Personal",
+        hidden: true, // remove this line once you add real projects
+        blurb: "Things I build for fun.",
+        projects: [
+          { name: "Project name", url: "" },
+          { name: "Project name", url: "" },
+          { name: "Project name", url: "" },
+        ],
+      },
+    ];
+
+    // Plots marked `hidden: true` stay off the site until they're ready.
+    const LOI = ALL_LOI.filter((l) => !l.hidden);
+
+    // How many kalo per row inside a loʻi (Frame 2)
+    const PLANTS_PER_ROW = 5;
+
+    /* ===================== no need to edit below ===================== */
+
+    const AREAS = ["school", "pm", "hseo", "personal"]; // grid positions around you
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    // One kalo plant: a clump of big heart-shaped leaves on long stems,
+    // growing out of the water. Drawn in a 100x110 box; the base is at (50,104).
+    const LEAF = "M0 -13 C -7 -25, -25 -25, -24 -8 C -23 9, -9 22, 0 33 C 9 22, 23 9, 24 -8 C 25 -25, 7 -25, 0 -13 Z";
+    const VEINS = "M0 -6 L0 30 M0 -6 L-15 -15 M0 -6 L15 -15 M0 4 L-15 8 M0 4 L15 8";
+    const CLUMP = [
+      // x, y = where the stem meets the leaf; r = leaf angle; s = size; back = darker, behind
+      { x: 64, y: 30, r: -18, s: 0.8, back: true },
+      { x: 34, y: 34, r: 22, s: 0.78, back: true },
+      { x: 24, y: 50, r: 42, s: 0.9 },
+      { x: 52, y: 22, r: -4, s: 1.05 },
+      { x: 78, y: 50, r: -42, s: 0.9 },
+    ];
+
+    function kaloSvg(tilt = 0) {
+      const stems = CLUMP.map(({ x, y }) =>
+        `<path class="stem" d="M50 104 Q ${50 + (x - 50) * 0.25} ${(104 + y) / 2 + 10}, ${x} ${y}" />`).join("");
+      const leaves = CLUMP.map(({ x, y, r, s, back }) =>
+        `<g class="${back ? "leaf-back" : ""}" transform="translate(${x} ${y}) rotate(${r}) scale(${s}) translate(0 6)">
+           <path class="leaf-shape" d="${LEAF}" /><path class="vein" d="${VEINS}" />
+         </g>`).join("");
+      return `
+        <svg viewBox="0 0 100 110" aria-hidden="true">
+          <ellipse class="ripple" cx="50" cy="104" rx="20" ry="3.5" />
+          <g transform="rotate(${tilt} 50 104)">
+            <g class="sway">${stems}${leaves}</g>
+          </g>
+        </svg>`;
+    }
+
+    // a little deterministic wobble so the field looks hand-planted
+    const tiltFor = (i) => [-5, 3, -2, 4, -4, 2, -3, 5][i % 8];
+
+    function chunk(list, size) {
+      const rows = [];
+      for (let i = 0; i < list.length; i += size) rows.push(list.slice(i, i + size));
+      return rows;
+    }
+
+    /* ---------- Frame 1 ---------- */
+    function renderFarm() {
+      const farm = document.getElementById("farm");
+      LOI.forEach((loi, i) => {
+        const a = document.createElement("a");
+        a.className = "plot";
+        a.href = "#" + loi.id;
+        a.dataset.area = AREAS[i] || "";
+        a.setAttribute("aria-label", `${loi.name}: ${loi.projects.length} projects`);
+
+        const field = document.createElement("div");
+        field.className = "plot-field";
+        const perRow = Math.max(3, Math.ceil(loi.projects.length / 2));
+        chunk(loi.projects, perRow).forEach((row) => {
+          const r = document.createElement("div");
+          r.className = "plot-row";
+          r.innerHTML = row.map((_, j) => kaloSvg(tiltFor(j))).join("");
+          field.appendChild(r);
+        });
+
+        const name = document.createElement("span");
+        name.className = "plot-name";
+        name.textContent = loi.name;
+
+        const count = document.createElement("span");
+        count.className = "plot-count";
+        count.textContent = `${loi.projects.length} project${loi.projects.length === 1 ? "" : "s"}`;
+
+        a.append(field, name, count);
+        farm.appendChild(a);
+      });
+    }
+
+    /* ---------- Frame 2 ---------- */
+    function renderLoi(loi) {
+      document.getElementById("loi-title").textContent = loi.name;
+      document.getElementById("loi-blurb").textContent = loi.blurb || "";
+      document.title = `${loi.name} · Hokulani's Loʻi`;
+
+      const field = document.getElementById("loi");
+      field.innerHTML = "";
+
+      if (!loi.projects.length) {
+        field.innerHTML = '<p class="empty-note">Nothing planted here yet.</p>';
+        return;
+      }
+
+      let n = 0;
+      chunk(loi.projects, PLANTS_PER_ROW).forEach((row) => {
+        const r = document.createElement("div");
+        r.className = "loi-row";
+        row.forEach((p) => {
+          const hasLink = Boolean(p.url && p.url.trim());
+          const plant = document.createElement("a");
+          plant.className = "kalo" + (hasLink ? "" : " no-link");
+          plant.innerHTML = kaloSvg(tiltFor(n++));
+
+          const tip = document.createElement("span");
+          tip.className = "tip";
+          const title = document.createElement("strong");
+          title.textContent = p.name;
+          tip.appendChild(title);
+          if (p.about) {
+            const about = document.createElement("span");
+            about.className = "about";
+            about.textContent = p.about;
+            tip.appendChild(about);
+          }
+
+          if (p.note) {
+            const note = document.createElement("span");
+            note.className = "note";
+            note.textContent = "🔒 " + p.note;
+            tip.appendChild(note);
+          }
+
+          if (hasLink) {
+            const isCode = /github\.com/i.test(p.url);
+            const isLocal = !/^https?:/i.test(p.url);
+            const isDoc = /docs\.google\.com/i.test(p.url);
+            const action = isCode ? "view the code" : isDoc ? "read it" : isLocal ? "try the interactive demo" : "open the demo";
+            plant.href = p.url;
+            if (!isLocal) {
+              plant.target = "_blank";
+              plant.rel = "noopener";
+            }
+            plant.setAttribute("aria-label", `${p.name}: ${p.about || ""} (${action}${isLocal ? "" : " in a new tab"})`);
+            const cta = document.createElement("small");
+            cta.textContent = `Click to ${action}${isLocal ? " →" : " ↗"}`;
+            tip.appendChild(cta);
+          } else {
+            plant.tabIndex = 0;
+            plant.setAttribute("role", "link");
+            plant.setAttribute("aria-disabled", "true");
+            plant.setAttribute("aria-label", `${p.name} (demo coming soon)`);
+            const soon = document.createElement("small");
+            soon.textContent = "demo coming soon";
+            tip.appendChild(soon);
+          }
+
+          plant.appendChild(tip);
+          r.appendChild(plant);
+        });
+        field.appendChild(r);
+      });
+    }
+
+    /* ---------- Switching between frames (uses the URL #, so Back works) ---------- */
+    function route() {
+      const id = location.hash.slice(1);
+      const loi = LOI.find((l) => l.id === id);
+      document.getElementById("farm-view").hidden = Boolean(loi);
+      document.getElementById("loi-view").hidden = !loi;
+      if (loi) {
+        renderLoi(loi);
+        window.scrollTo(0, 0);
+      } else {
+        document.title = "Hokulani Topping · My Loʻi";
+      }
+    }
+
+    renderFarm();
+    window.addEventListener("hashchange", route);
+    route();
+  </script>
+</body>
+</html>

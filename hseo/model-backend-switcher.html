@@ -1,0 +1,615 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Model Backend Switcher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f3f5f7; --panel:#fcfcfb; --panel-2:#eef1f4; --ink:#0f1a22; --ink-2:#4a5661; --muted:#7d8893;
+  --line:#d5dbe1; --line-strong:#b7c0c9; --accent:#1f5f7a; --accent-soft:#dcebf1; --accent-ink:#ffffff;
+  --note:#8a6a12; --note-bg:#fff7de; --note-line:#e3c567;
+  --good:#0ca30c; --good-ink:#006300; --warn:#fab219; --warn-ink:#7a5200; --crit:#d03b3b; --crit-ink:#a32525;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4;
+  --code-bg:#eef1f4;
+  --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0e1317; --panel:#161c21; --panel-2:#1d252b; --ink:#eef2f5; --ink-2:#b4bec7; --muted:#7f8a94;
+    --line:#2a333a; --line-strong:#3b464f; --accent:#6fb3d0; --accent-soft:#1c3440; --accent-ink:#0b1a21;
+    --note:#e8c86a; --note-bg:#2a2412; --note-line:#6b5a22;
+    --good-ink:#3fcf3f; --warn-ink:#fab219; --crit-ink:#ef7a7a;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181;
+    --code-bg:#11171b;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0e1317; --panel:#161c21; --panel-2:#1d252b; --ink:#eef2f5; --ink-2:#b4bec7; --muted:#7f8a94;
+  --line:#2a333a; --line-strong:#3b464f; --accent:#6fb3d0; --accent-soft:#1c3440; --accent-ink:#0b1a21;
+  --note:#e8c86a; --note-bg:#2a2412; --note-line:#6b5a22;
+  --good-ink:#3fcf3f; --warn-ink:#fab219; --crit-ink:#ef7a7a;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181;
+  --code-bg:#11171b;
+}
+*{box-sizing:border-box}
+body{background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:14px; line-height:1.5; padding-inline:16px; padding-block:0 48px}
+.wrap{max-width:1240px; margin:0 auto}
+h1,h2,h3{text-wrap:balance; margin:0}
+button,select,input{font:inherit; color:inherit}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+.banner{display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; padding-block:12px; border-bottom:1px dashed var(--line-strong); color:var(--ink-2); font-size:12.5px}
+.banner b{font-family:var(--mono); font-weight:500; letter-spacing:.06em; text-transform:uppercase; color:var(--note); background:var(--note-bg); border:1px dashed var(--note-line); padding:2px 8px; border-radius:4px}
+
+.appbar{display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; padding-block:18px}
+.appbar h1{font-size:19px; font-weight:700; letter-spacing:-.01em}
+.appbar .scn{color:var(--ink-2); font-size:13px}
+.spacer{flex:1}
+.seg{display:inline-flex; border:1px solid var(--line-strong); border-radius:8px; background:var(--panel); padding:3px; gap:2px; flex-wrap:wrap}
+.seg button{border:0; background:transparent; padding:7px 12px; border-radius:6px; cursor:pointer; font-weight:500; color:var(--ink-2); display:flex; gap:6px; align-items:center}
+.seg button:hover{background:var(--panel-2); color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+.seg .dot{width:8px; height:8px; border-radius:50%; background:currentColor; opacity:.5}
+.lbl{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:600}
+.run{border:0; background:var(--ink); color:var(--bg); padding:9px 16px; border-radius:8px; font-weight:600; cursor:pointer}
+.run:hover{opacity:.88}
+.chip{display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:3px 9px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--ink-2); white-space:nowrap}
+.chip i{width:7px; height:7px; border-radius:50%; background:var(--muted); font-style:normal}
+.chip.ok i{background:var(--good)} .chip.busy i{background:var(--warn)} .chip.stale i{background:var(--crit)}
+
+.grid{display:grid; grid-template-columns:290px 1fr; gap:20px; align-items:start}
+@media (max-width:900px){ .grid{grid-template-columns:1fr} }
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px}
+.panel h2{font-size:14px; font-weight:700; display:flex; align-items:center; gap:10px}
+.step{font-family:var(--mono); font-size:11px; font-weight:500; width:22px; height:22px; border-radius:50%; border:1.5px dashed var(--note-line); color:var(--note); background:var(--note-bg); display:inline-grid; place-items:center; flex:none}
+.note{font-size:12.5px; color:var(--note); background:var(--note-bg); border:1px dashed var(--note-line); border-radius:6px; padding:8px 10px; line-height:1.45}
+.stack{display:flex; flex-direction:column; gap:14px}
+.main{display:flex; flex-direction:column; gap:20px; min-width:0}
+
+.field{display:flex; flex-direction:column; gap:6px}
+.field label{font-size:12.5px; font-weight:600; color:var(--ink-2); display:flex; justify-content:space-between}
+.field label span{font-family:var(--mono); font-weight:500; color:var(--ink)}
+.field select{padding:7px 9px; border:1px solid var(--line-strong); border-radius:6px; background:var(--panel)}
+input[type=range]{width:100%; accent-color:var(--accent)}
+.toggles{display:flex; flex-direction:column; gap:2px; border-top:1px solid var(--line); padding-top:12px}
+.tog{display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; padding:7px 4px; border-radius:6px; cursor:pointer}
+.tog:hover{background:var(--panel-2)}
+.tog input{accent-color:var(--accent); width:16px; height:16px; margin:0}
+.tog .t{font-size:13px}
+.tog .t small{display:block; color:var(--muted); font-size:11.5px}
+.lvl{font-size:11px; font-weight:600; padding:2px 7px; border-radius:4px; white-space:nowrap; border:1px solid transparent}
+.lvl.native{color:var(--good-ink); border-color:currentColor}
+.lvl.custom, .lvl.partial{color:var(--warn-ink); border-color:currentColor}
+.lvl.none{color:var(--crit-ink); border-color:currentColor}
+.lvl.off{color:var(--muted); border-color:var(--line)}
+
+.caps{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-top:14px}
+.cap{border:1px solid var(--line); border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; gap:4px; background:var(--panel)}
+.cap .top{display:flex; justify-content:space-between; gap:8px; align-items:center}
+.cap .name{font-weight:600; font-size:13px}
+.cap p{margin:0; font-size:12px; color:var(--ink-2)}
+.cap.dim{opacity:.55}
+.warnrow{margin-top:12px; font-size:13px; display:flex; gap:8px; align-items:flex-start; color:var(--ink-2)}
+.warnrow strong{color:var(--crit-ink)}
+
+.pipe{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:14px}
+@media (max-width:640px){ .pipe{grid-template-columns:1fr 1fr} }
+.stage{border:1px dashed var(--line-strong); border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:3px; position:relative; transition:background .2s, border-color .2s}
+.stage .k{font-family:var(--mono); font-size:11px; color:var(--muted)}
+.stage .v{font-weight:600; font-size:13px}
+.stage .d{font-size:11.5px; color:var(--ink-2)}
+.stage.active{border-style:solid; border-color:var(--accent); background:var(--accent-soft)}
+.stage.done{border-style:solid; border-color:var(--line-strong)}
+.stage.done .k::after{content:" ✓"; color:var(--good-ink)}
+
+.tabs{display:flex; gap:4px; margin-top:16px; border-bottom:1px solid var(--line); flex-wrap:wrap}
+.tabs button{border:0; background:transparent; padding:8px 12px; cursor:pointer; color:var(--ink-2); border-bottom:2px solid transparent; margin-bottom:-1px; font-weight:500; font-size:13px}
+.tabs button[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--accent)}
+.codebox{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px}
+@media (max-width:760px){ .codebox{grid-template-columns:1fr} }
+.code{background:var(--code-bg); border:1px solid var(--line); border-radius:8px; overflow:auto; max-height:320px}
+.code .hd{font-family:var(--mono); font-size:11px; color:var(--muted); padding:8px 12px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--code-bg)}
+.code pre{margin:0; padding:10px 12px; font-family:var(--mono); font-size:12px; line-height:1.55; white-space:pre}
+.code .c{color:var(--muted)}
+.code .hl{background:var(--accent-soft); border-radius:2px}
+
+.maptbl{width:100%; border-collapse:collapse; font-size:12.5px; margin-top:10px}
+.maptbl th,.maptbl td{text-align:left; padding:7px 10px; border-bottom:1px solid var(--line)}
+.maptbl th{font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:600}
+.maptbl td code{font-family:var(--mono); font-size:12px}
+.maptbl .sel{background:var(--accent-soft)}
+.scroll{overflow-x:auto}
+
+.res-head{display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; justify-content:space-between}
+.metrics{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:14px}
+.m{border:1px solid var(--line); border-radius:8px; padding:10px 12px}
+.m .ml{font-size:11.5px; color:var(--muted); font-weight:600}
+.m .mv{font-size:20px; font-weight:700; margin-top:2px; letter-spacing:-.01em}
+.m .ms{font-size:11.5px; color:var(--ink-2)}
+.m .mv.na{font-size:14px; font-weight:600; color:var(--crit-ink); padding-block:5px}
+.stale-overlay{opacity:.45; filter:saturate(.3)}
+
+.bars{margin-top:18px; display:flex; flex-direction:column; gap:12px}
+.barrow{display:grid; grid-template-columns:92px 1fr 70px; gap:10px; align-items:center}
+.barrow .bn{font-size:12.5px; font-weight:600}
+.barrow .bt{font-family:var(--mono); font-size:12px; color:var(--ink-2); text-align:right; font-variant-numeric:tabular-nums}
+.bar{display:flex; gap:2px; height:22px}
+.seg-b{height:100%; min-width:2px; transition:flex-grow .5s}
+.seg-b:first-child{border-radius:4px 0 0 4px}
+.seg-b:last-child{border-radius:0 4px 4px 0}
+.axis{display:grid; grid-template-columns:92px 1fr 70px; gap:10px; font-size:11px; color:var(--muted); font-family:var(--mono)}
+.axis .ticks{display:flex; justify-content:space-between; border-top:1px solid var(--line-strong); padding-top:3px}
+.legend{display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:12px; font-size:12px; color:var(--ink-2)}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.legend i{width:10px; height:10px; border-radius:2px}
+.tip{position:fixed; pointer-events:none; background:var(--ink); color:var(--bg); font-size:12px; padding:6px 9px; border-radius:6px; z-index:10; white-space:nowrap}
+.tip b{font-family:var(--mono); font-weight:500}
+
+.cmp{width:100%; border-collapse:collapse; margin-top:16px; font-size:13px}
+.cmp th,.cmp td{padding:8px 10px; border-bottom:1px solid var(--line); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+.cmp th:first-child,.cmp td:first-child{text-align:left}
+.cmp thead th{font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:600}
+.cmp td.na{color:var(--crit-ink); font-size:12px}
+.cmp td.spread{color:var(--ink-2); font-family:var(--mono); font-size:12px}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+
+<div class="wrap">
+  <div class="banner">
+    <div><b>Wireframe</b>&nbsp; Dummy data for a made-up O'ahu 2035 scenario. The numbers show how the switch behaves. They are not model results.</div>
+    <div>Notes like <span class="step" style="display:inline-grid;vertical-align:middle">1</span> explain what happens behind the UI.</div>
+  </div>
+
+  <header class="appbar">
+    <div>
+      <h1>Scenario Studio</h1>
+      <div class="scn">Scenario: <strong>oahu-2035-high-rps</strong> · 1 island, 4 buses, 6 lines</div>
+    </div>
+    <div class="spacer"></div>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <span class="lbl" id="be-label">Model backend</span>
+      <div class="seg" role="group" aria-labelledby="be-label" id="backendSeg">
+        <button type="button" data-be="calliope" aria-pressed="true"><span class="dot"></span>Calliope</button>
+        <button type="button" data-be="gridpath" aria-pressed="false"><span class="dot"></span>GridPath</button>
+        <button type="button" data-be="pypsa" aria-pressed="false"><span class="dot"></span>PyPSA</button>
+        <button type="button" data-be="compare" aria-pressed="false"><span class="dot"></span>Compare all 3</button>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;align-self:flex-end">
+      <span class="chip ok" id="status"><i></i><span>Ready</span></span>
+      <button class="run" id="runBtn" type="button">Run scenario</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Scenario editor -->
+    <aside class="panel stack" aria-label="Scenario inputs">
+      <h2><span class="step">1</span>Scenario inputs</h2>
+      <div class="note">These inputs are backend-neutral. They're saved once as a shared scenario, whichever model you pick.</div>
+      <div class="field">
+        <label for="year">Target year</label>
+        <select id="year">
+          <option value="2030">2030</option>
+          <option value="2035" selected>2035</option>
+          <option value="2045">2045</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="rps">Renewable share target <span id="rpsV">90%</span></label>
+        <input type="range" id="rps" min="60" max="100" step="5" value="90">
+      </div>
+      <div class="field">
+        <label for="batt">Battery cost <span id="battV">$250/kWh</span></label>
+        <input type="range" id="batt" min="150" max="400" step="25" value="250">
+      </div>
+      <div class="field">
+        <label for="res">Time resolution</label>
+        <select id="res">
+          <option value="hourly" selected>Hourly, full year (8,760 h)</option>
+          <option value="repdays">12 representative days (288 h)</option>
+        </select>
+      </div>
+
+      <div class="toggles" id="toggles">
+        <span class="lbl" style="padding:0 4px 4px">Model detail</span>
+        <!-- filled by JS -->
+      </div>
+      <div class="note">The badge on each option shows how the <em>selected</em> backend handles it. Switch backends and watch the badges change.</div>
+    </aside>
+
+    <div class="main">
+      <!-- Capability check -->
+      <section class="panel" aria-labelledby="capH">
+        <h2 id="capH"><span class="step">2</span>Capability check for <span id="capBe" style="color:var(--accent)">Calliope</span></h2>
+        <div class="caps" id="caps"></div>
+        <div class="warnrow" id="warnrow"></div>
+      </section>
+
+      <!-- Pipeline -->
+      <section class="panel" aria-labelledby="pipeH">
+        <h2 id="pipeH"><span class="step">3</span>What happens when you press Run</h2>
+        <div class="pipe" id="pipe">
+          <div class="stage" data-s="0"><span class="k">01 validate</span><span class="v">Shared scenario</span><span class="d">Same JSON for every backend</span></div>
+          <div class="stage" data-s="1"><span class="k">02 translate</span><span class="v" id="adName">CalliopeAdapter</span><span class="d" id="adOut">→ writes YAML + CSV</span></div>
+          <div class="stage" data-s="2"><span class="k">03 solve</span><span class="v">HiGHS solver</span><span class="d" id="solveD">Worker: calliope-env</span></div>
+          <div class="stage" data-s="3"><span class="k">04 normalize</span><span class="v">Shared results</span><span class="d">Same units, names, signs</span></div>
+        </div>
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="code" id="tabCode">Scenario → native input</button>
+          <button role="tab" aria-selected="false" data-tab="map" id="tabMap">Technology name mapping</button>
+        </div>
+        <div id="paneCode">
+          <div class="codebox">
+            <div class="code"><div class="hd">scenario.json · shared, never changes per backend</div><pre id="jsonPre"></pre></div>
+            <div class="code"><div class="hd" id="nativeHd"></div><pre id="nativePre"></pre></div>
+          </div>
+        </div>
+        <div id="paneMap" hidden>
+          <div class="scroll">
+            <table class="maptbl" id="mapTbl">
+              <thead><tr><th>Shared name</th><th data-col="calliope">Calliope</th><th data-col="gridpath">GridPath</th><th data-col="pypsa">PyPSA</th></tr></thead>
+              <tbody>
+                <tr><td>utility_solar</td><td data-col="calliope"><code>base_tech: supply</code></td><td data-col="gridpath"><code>gen_var_must_take</code></td><td data-col="pypsa"><code>Generator</code> (carrier solar)</td></tr>
+                <tr><td>rooftop_pv</td><td data-col="calliope"><code>supply</code>, fixed capacity</td><td data-col="gridpath"><code>gen_var_must_take</code>, spec capacity</td><td data-col="pypsa"><code>Generator</code>, p_nom fixed</td></tr>
+                <tr><td>wind</td><td data-col="calliope"><code>supply</code></td><td data-col="gridpath"><code>gen_var</code></td><td data-col="pypsa"><code>Generator</code> (carrier wind)</td></tr>
+                <tr><td>battery_4h</td><td data-col="calliope"><code>storage</code></td><td data-col="gridpath"><code>stor</code></td><td data-col="pypsa"><code>StorageUnit</code>, max_hours=4</td></tr>
+                <tr><td>firm_thermal</td><td data-col="calliope"><code>supply</code> (+ custom math)</td><td data-col="gridpath"><code>gen_commit_bin</code></td><td data-col="pypsa"><code>Generator</code>, committable=True</td></tr>
+                <tr><td>line (138 kV)</td><td data-col="calliope"><code>transmission</code> (transport only)</td><td data-col="gridpath"><code>tx_dcopf</code></td><td data-col="pypsa"><code>Line</code> with impedance x, r</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note" style="margin-top:10px">Each adapter keeps a mapping like this. Getting it right is most of the integration work. The type names are simplified examples.</div>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <section class="panel" aria-labelledby="resH">
+        <div class="res-head">
+          <h2 id="resH"><span class="step">4</span><span id="resTitle">Results · Calliope</span></h2>
+          <span class="chip" id="resChip"><i></i><span>—</span></span>
+        </div>
+        <div id="resBody">
+          <div class="metrics" id="metrics"></div>
+          <div class="bars" id="bars"></div>
+          <div class="legend" id="legend"></div>
+          <div class="scroll" id="cmpWrap"></div>
+        </div>
+        <div class="note" style="margin-top:14px" id="resNote"></div>
+      </section>
+    </div>
+  </div>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+const BE = {
+  calliope:{name:"Calliope", adapter:"CalliopeAdapter", out:"→ writes YAML + CSV", env:"calliope-env", costK:1.000, t:38},
+  gridpath:{name:"GridPath", adapter:"GridPathAdapter", out:"→ loads SQLite database", env:"gridpath-env", costK:1.012, t:71},
+  pypsa:{name:"PyPSA", adapter:"PyPSAAdapter", out:"→ builds pypsa.Network", env:"pypsa-env", costK:0.995, t:24}
+};
+const FEATURES = [
+  {id:"reserves", name:"Operating reserves", sub:"Regulation, spinning, contingency", on:true},
+  {id:"uc", name:"Unit commitment", sub:"Min gen, start-ups, ramping", on:false},
+  {id:"network", name:"Grid power flow", sub:"Line impedance, loop flows", on:true},
+  {id:"multiperiod", name:"Multi-year pathway", sub:"2030 → 2035 → 2045 build-out", on:false},
+  {id:"sector", name:"EV and hydrogen demand", sub:"Transport electrification", on:false}
+];
+// how each backend handles each feature (illustrative)
+const CAPS = {
+  reserves:{calliope:"custom", gridpath:"native", pypsa:"custom"},
+  uc:{calliope:"partial", gridpath:"native", pypsa:"native"},
+  network:{calliope:"none", gridpath:"native", pypsa:"native"},
+  multiperiod:{calliope:"partial", gridpath:"native", pypsa:"native"},
+  sector:{calliope:"native", gridpath:"partial", pypsa:"native"}
+};
+const LVL = {
+  native:{label:"Built in", f:1, why:"Modeled directly by this backend."},
+  custom:{label:"Custom", f:0.8, why:"The adapter injects an extra constraint. Works, but it's maintained by you."},
+  partial:{label:"Simplified", f:0.6, why:"Supported in a reduced form (e.g., slower mixed-integer mode or limited periods)."},
+  none:{label:"Ignored", f:0, why:"Not supported. The run proceeds without it and results are flagged."}
+};
+const CAPWHY = {
+  reserves:{calliope:"Reserve margin written as custom math.", gridpath:"Regulation up/down, spinning, frequency response.", pypsa:"Reserve constraint added via extra_functionality."},
+  uc:{calliope:"Needs mixed-integer mode; solve time grows fast.", gridpath:"Binary or linearized commitment per unit.", pypsa:"committable=True on thermal units."},
+  network:{calliope:"Transport model only. Power goes wherever it's cheapest.", gridpath:"DC power flow on transmission lines.", pypsa:"Linear power flow with loop flows; AC check possible."},
+  multiperiod:{calliope:"Run years one at a time and chain them.", gridpath:"Native investment periods and vintages.", pypsa:"Native multi-investment periods."},
+  sector:{calliope:"Multiple carriers (power, H₂, transport) built in.", gridpath:"Treated as extra electric load profiles.", pypsa:"Links between carrier buses."}
+};
+const TECHS = [
+  {k:"solar", n:"Utility solar", c:"var(--s1)"},
+  {k:"rooftop", n:"Rooftop PV", c:"var(--s2)"},
+  {k:"wind", n:"Wind", c:"var(--s3)"},
+  {k:"battery", n:"Battery (MW)", c:"var(--s4)"},
+  {k:"firm", n:"Firm thermal", c:"var(--s5)"}
+];
+
+const state = {be:"calliope", tab:"code", year:2035, rps:90, batt:250, res:"hourly",
+  feat:Object.fromEntries(FEATURES.map(f=>[f.id,f.on])), ran:null, stale:false, busy:false};
+
+const $ = id => document.getElementById(id);
+const fmt = (n,d=0)=>n.toLocaleString("en-US",{maximumFractionDigits:d, minimumFractionDigits:d});
+const lvlOf = (fid,be)=> state.feat[fid] ? CAPS[fid][be] : "off";
+
+function compute(be, s){
+  const d = {2030:0.95, 2035:1, 2045:1.1}[s.year];
+  const r = s.rps-70;
+  let solar = (1300 + r*12)*d, rooftop = 1100*(s.year===2045?1.15:s.year===2030?0.9:1), wind = 220 + (s.year===2045?100:0);
+  let battery = (1200 + r*15 - (s.batt-250)*2)*d, firm = Math.max(120, (780 - r*10)*d);
+  let cost = 1.38*d*(1 + r*0.004) + (s.batt-250)*0.0009, curt = 5.2 + r*0.05, time = BE[be].t;
+  let demand = 7.6*d;
+  const f = id => s.feat[id] ? LVL[CAPS[id][be]].f : 0;
+  if(s.res==="repdays"){ battery*=0.92; curt-=1.0; time*=0.3; }
+  let x;
+  x=f("reserves"); firm+=170*x; battery+=120*x; cost*=1+0.05*x;
+  x=f("uc"); firm+=50*x; curt+=1.4*x; cost*=1+0.025*x; if(x) time*= (be==="calliope"?6:3);
+  x=f("network"); solar-=110*x; battery+=90*x; curt+=2.6*x; cost*=1+0.035*x; if(x) time*=1.6;
+  x=f("multiperiod"); cost*=1-0.02*x; if(x) time*=2.2;
+  x=f("sector"); solar+=320*x; battery+=210*x; cost*=1+0.11*x; demand+=0.9*x;
+  cost*=BE[be].costK;
+  const resv = !s.feat.reserves ? {v:null, s:"Not requested"} : {v:"0 MW", s: CAPS.reserves[be]==="native" ? "All reserve products met" : "Met via custom constraint"};
+  const line = !s.feat.network ? {v:null,s:"Not requested"} : CAPS.network[be]==="none" ? {v:null,s:"Not modeled by "+BE[be].name} : {v:(be==="pypsa"?"98%":"96%"), s:"Line L-14, 138 kV"};
+  return {cap:{solar,rooftop,wind,battery,firm}, cost, curt, time, demand, resv, line};
+}
+
+function renderToggles(){
+  const host = $("toggles");
+  host.querySelectorAll(".tog").forEach(n=>n.remove());
+  const be = state.be==="compare" ? null : state.be;
+  FEATURES.forEach(ft=>{
+    const lab = document.createElement("label"); lab.className="tog";
+    let badge = "";
+    if(!state.feat[ft.id]) badge = `<span class="lvl off">Off</span>`;
+    else if(be){ const l=CAPS[ft.id][be]; badge = `<span class="lvl ${l}">${LVL[l].label}</span>`; }
+    else badge = `<span class="lvl off">Varies</span>`;
+    lab.innerHTML = `<input type="checkbox" id="f_${ft.id}" ${state.feat[ft.id]?"checked":""}><span class="t">${ft.name}<small>${ft.sub}</small></span>${badge}`;
+    lab.querySelector("input").addEventListener("change", e=>{ state.feat[ft.id]=e.target.checked; changed(); });
+    host.appendChild(lab);
+  });
+}
+
+function renderCaps(){
+  const bes = state.be==="compare" ? ["calliope","gridpath","pypsa"] : [state.be];
+  $("capBe").textContent = state.be==="compare" ? "all three backends" : BE[state.be].name;
+  const host = $("caps"); host.innerHTML="";
+  const ignored = [];
+  FEATURES.forEach(ft=>{
+    const div = document.createElement("div"); div.className = "cap" + (state.feat[ft.id]?"":" dim");
+    if(bes.length===1){
+      const l = lvlOf(ft.id, bes[0]);
+      if(l==="none") ignored.push(ft.name);
+      div.innerHTML = `<div class="top"><span class="name">${ft.name}</span><span class="lvl ${l}">${l==="off"?"Off":LVL[l].label}</span></div><p>${state.feat[ft.id]?CAPWHY[ft.id][bes[0]]:"Turned off in this scenario."}</p>`;
+    } else {
+      div.innerHTML = `<div class="top"><span class="name">${ft.name}</span></div>` + bes.map(b=>{
+        const l=lvlOf(ft.id,b); if(l==="none") ignored.push(ft.name+" ("+BE[b].name+")");
+        return `<p style="display:flex;justify-content:space-between;gap:6px"><span>${BE[b].name}</span><span class="lvl ${l}">${l==="off"?"Off":LVL[l].label}</span></p>`;}).join("");
+    }
+    host.appendChild(div);
+  });
+  $("warnrow").innerHTML = ignored.length
+    ? `<span class="lvl none">!</span><span><strong>Will be ignored:</strong> ${ignored.join(", ")}. The run still goes ahead and the results are marked so nobody compares them without knowing.</span>`
+    : `<span class="lvl native">✓</span><span>Every option you turned on is modeled by ${state.be==="compare"?"all three backends":BE[state.be].name}.</span>`;
+}
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function sharedJSON(){
+  const on = FEATURES.filter(f=>state.feat[f.id]).map(f=>`"${f.id}"`).join(", ");
+  return `{
+  "scenario": "oahu-2035-high-rps",
+  "year": ${state.year},
+  "time": { "resolution": "${state.res}", "weather_year": 2019 },
+  "policy": { "renewable_share_min": ${(state.rps/100).toFixed(2)} },
+  "nodes": ["central", "leeward", "windward", "honolulu"],
+  "techs": {
+    "utility_solar": { "type": "variable", "capex_usd_kw": 1350 },
+    "rooftop_pv":    { "type": "variable", "fixed_mw": 1100 },
+    "wind":          { "type": "variable", "capex_usd_kw": 1900 },
+    "battery_4h":    { "type": "storage",  "capex_usd_kwh": ${state.batt} },
+    "firm_thermal":  { "type": "dispatchable", "min_gen_pct": 30 }
+  },
+  "features": [${on}]
+}`;
+}
+function nativeInput(be){
+  const hourly = state.res==="hourly", F=state.feat;
+  if(be==="calliope") return {hd:"model.yaml · written by CalliopeAdapter", code:
+`<span class="c"># simplified Calliope-style YAML</span>
+config:
+  init:
+    subset: {timesteps: ["${state.year}-01-01", "${state.year}-12-31"]}
+    ${hourly?"time_resample: 1h":'time_cluster: "12_rep_days.csv"'}
+techs:
+  battery_4h:
+    base_tech: storage
+    <span class="hl">cost_storage_cap: ${state.batt}</span>   <span class="c"># $/kWh</span>
+  firm_thermal:
+    base_tech: supply
+    ${F.uc?"<span class=\"hl\">capacity_per_unit: 90   # MILP mode</span>":"flow_out_min_relative: 0.3"}
+  line_138kv:
+    base_tech: transmission   <span class="c"># transport only</span>
+${F.reserves?`<span class="hl">math:
+  constraints:
+    reserve_margin:   # custom math added by adapter
+      equations: [...]</span>
+`:""}${F.network?'<span class="c"># "network" requested: not supported, flagged</span>\n':""}`};
+  if(be==="gridpath") return {hd:"scenarios table · written by GridPathAdapter", code:
+`<span class="c">-- simplified GridPath-style scenario setup</span>
+scenario_name:        oahu_${state.year}_rps${state.rps}
+temporal_scenario:    ${hourly?"hourly_8760":"rep_days_12"}
+of_transmission:      ${F.network?1:0}
+<span class="hl">of_regulation_up:     ${F.reserves?1:0}
+of_regulation_down:   ${F.reserves?1:0}
+of_spinning_reserves: ${F.reserves?1:0}</span>
+of_rps:               1   <span class="c">-- target ${state.rps}%</span>
+
+project: battery_4h
+  capacity_type:    stor_new_lin
+  operational_type: stor
+  <span class="hl">new_cost_per_kwh:  ${state.batt}</span>
+
+project: firm_thermal
+  operational_type: ${F.uc?'<span class="hl">gen_commit_bin</span>':"gen_simple"}
+${F.network?"\ntransmission_operational_type: tx_dcopf":""}`};
+  return {hd:"build_network.py · generated by PyPSAAdapter", code:
+`<span class="c"># simplified PyPSA-style build script</span>
+n = pypsa.Network()
+n.set_snapshots(${hourly?`pd.date_range("${state.year}-01-01", periods=8760, freq="h")`:"rep_day_snapshots(12)"})
+n.add("Bus", nodes)
+n.add("StorageUnit", "battery_4h", bus="central",
+      max_hours=4, p_nom_extendable=True,
+      <span class="hl">capital_cost=annuity(${state.batt} * 4e3)</span>)
+n.add("Generator", "firm_thermal", bus="honolulu",
+      p_min_pu=0.3${F.uc?', <span class="hl">committable=True</span>':""})
+${F.network?'<span class="hl">n.add("Line", lines, x=x_ohm, r=r_ohm, s_nom=s_mva)</span>':'n.add("Link", lines)   # transport only'}
+
+n.optimize(solver_name="highs"${F.reserves?',\n           <span class="hl">extra_functionality=add_reserves</span>':""})`};
+}
+
+function renderPipeline(){
+  const be = state.be==="compare" ? "pypsa" : state.be;
+  $("adName").textContent = state.be==="compare" ? "3 adapters" : BE[be].adapter;
+  $("adOut").textContent = state.be==="compare" ? "→ YAML, SQLite, Python" : BE[be].out;
+  $("solveD").textContent = state.be==="compare" ? "3 workers in parallel" : "Worker: "+BE[be].env;
+  $("jsonPre").textContent = sharedJSON();
+  const nb = state.be==="compare" ? (state.cmpView||"calliope") : state.be;
+  const ni = nativeInput(nb);
+  $("nativeHd").textContent = ni.hd + (state.be==="compare" ? " (showing one of three)" : "");
+  $("nativePre").innerHTML = ni.code;
+  document.querySelectorAll("#mapTbl [data-col]").forEach(c=>c.classList.toggle("sel", c.dataset.col===state.be));
+}
+
+function metricTile(label, value, sub, na){
+  return `<div class="m"><div class="ml">${label}</div><div class="mv${na?" na":""}">${value}</div><div class="ms">${sub}</div></div>`;
+}
+function barRow(label, cap, max){
+  const total = TECHS.reduce((a,t)=>a+cap[t.k],0);
+  return `<div class="barrow"><span class="bn">${label}</span><div class="bar" style="width:${(total/max*100).toFixed(1)}%">${
+    TECHS.map(t=>`<span class="seg-b" style="flex-grow:${cap[t.k].toFixed(0)};background:${t.c}" data-tip="${t.n}|${fmt(cap[t.k])} MW|${label}"></span>`).join("")
+  }</div><span class="bt">${fmt(total)} MW</span></div>`;
+}
+function axis(max){
+  const step = 2000, ticks=[]; for(let v=0; v<=max; v+=step) ticks.push(v);
+  return `<div class="axis"><span></span><div style="position:relative;height:16px;border-top:1px solid var(--line-strong)">${
+    ticks.map(v=>`<span style="position:absolute;left:${(v/max*100).toFixed(1)}%;top:3px;transform:translateX(${v===0?"0":"-50%"})">${fmt(v/1000,0)}k</span>`).join("")
+  }</div><span></span></div>`;
+}
+
+function renderResults(){
+  const r = state.ran;
+  const chip = $("resChip");
+  if(!r){ $("resTitle").textContent="Results"; chip.className="chip"; chip.lastChild.textContent="Not run yet";
+    $("metrics").innerHTML=""; $("bars").innerHTML=""; $("legend").innerHTML=""; $("cmpWrap").innerHTML=""; $("resNote").textContent="Press Run to see results."; return; }
+  const body = $("resBody"); body.classList.toggle("stale-overlay", state.stale);
+  chip.className = "chip " + (state.stale?"stale":"ok");
+  chip.lastChild.textContent = state.stale ? "Out of date: inputs or backend changed" : "Up to date";
+  const legend = TECHS.map(t=>`<span><i style="background:${t.c}"></i>${t.n}</span>`).join("");
+
+  if(r.be!=="compare"){
+    const x = r.data[r.be];
+    $("resTitle").textContent = "Results · " + BE[r.be].name;
+    $("metrics").innerHTML =
+      metricTile("System cost", "$"+fmt(x.cost,2)+"B", "per year, annualized") +
+      metricTile("Curtailment", fmt(x.curt,1)+"%", "of renewable output") +
+      metricTile("Firm capacity", fmt(x.cap.firm)+" MW", "thermal kept online") +
+      metricTile("Reserve shortfall", x.resv.v ?? "Not checked", x.resv.s, !x.resv.v) +
+      metricTile("Peak line loading", x.line.v ?? "Not checked", x.line.s, !x.line.v) +
+      metricTile("Solve time", fmt(x.time)+" s", "dummy value, "+BE[r.be].env);
+    const max = Math.ceil((TECHS.reduce((a,t)=>a+x.cap[t.k],0))/2000)*2000;
+    $("bars").innerHTML = barRow(BE[r.be].name, x.cap, max) + axis(max);
+    $("legend").innerHTML = legend;
+    $("cmpWrap").innerHTML = "";
+    $("resNote").innerHTML = "These results come back in the <strong>shared results format</strong>, so the charts and tables are the same whichever backend ran. Switch backend and run again: only the numbers and the “Not checked” flags change.";
+  } else {
+    $("resTitle").textContent = "Results · all three backends";
+    const keys = ["calliope","gridpath","pypsa"], D = r.data;
+    const totals = keys.map(k=>TECHS.reduce((a,t)=>a+D[k].cap[t.k],0));
+    const max = Math.ceil(Math.max(...totals)/2000)*2000;
+    $("metrics").innerHTML = "";
+    $("bars").innerHTML = keys.map(k=>barRow(BE[k].name, D[k].cap, max)).join("") + axis(max);
+    $("legend").innerHTML = legend;
+    const rows = [
+      ["System cost ($B/yr)", k=>fmt(D[k].cost,2), k=>D[k].cost],
+      ["Curtailment (%)", k=>fmt(D[k].curt,1), k=>D[k].curt],
+      ["Utility solar (MW)", k=>fmt(D[k].cap.solar), k=>D[k].cap.solar],
+      ["Battery (MW)", k=>fmt(D[k].cap.battery), k=>D[k].cap.battery],
+      ["Firm thermal (MW)", k=>fmt(D[k].cap.firm), k=>D[k].cap.firm],
+      ["Reserve shortfall", k=>D[k].resv.v ?? "Not checked", null],
+      ["Peak line loading", k=>D[k].line.v ?? "Not checked", null],
+      ["Solve time (s)", k=>fmt(D[k].time), k=>D[k].time]
+    ];
+    $("cmpWrap").innerHTML = `<table class="cmp"><thead><tr><th>Metric</th>${keys.map(k=>`<th>${BE[k].name}</th>`).join("")}<th>Spread</th></tr></thead><tbody>${
+      rows.map(([n,f,v])=>{
+        let spread="—";
+        if(v){ const vals=keys.map(v), mn=Math.min(...vals), mx=Math.max(...vals); spread = mn ? "±"+fmt((mx-mn)/((mx+mn)/2)*50,1)+"%" : "—"; }
+        return `<tr><td>${n}</td>${keys.map(k=>{const t=f(k); return `<td class="${t==="Not checked"?"na":""}">${t}</td>`}).join("")}<td class="spread">${spread}</td></tr>`;
+      }).join("")}</tbody></table>`;
+    $("resNote").innerHTML = "Compare mode sends the <strong>same shared scenario</strong> to all three adapters at once. The <em>Spread</em> column shows how much the answer depends on which model you use. Big spreads point to places where the models' assumptions matter.";
+  }
+}
+
+function renderStatus(){
+  const s=$("status");
+  if(state.busy){ s.className="chip busy"; s.lastChild.textContent="Running…"; }
+  else if(state.stale || !state.ran){ s.className="chip"; s.lastChild.textContent = state.ran?"Needs re-run":"Ready"; }
+  else { s.className="chip ok"; s.lastChild.textContent="Done"; }
+  $("runBtn").textContent = state.be==="compare" ? "Run on all 3" : "Run on " + BE[state.be].name;
+  $("runBtn").disabled = state.busy;
+}
+
+function renderAll(){
+  document.querySelectorAll("#backendSeg button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.be===state.be));
+  renderToggles(); renderCaps(); renderPipeline(); renderResults(); renderStatus();
+}
+function changed(){ if(state.ran) state.stale=true; renderAll(); }
+
+function run(){
+  if(state.busy) return;
+  state.busy=true; renderStatus();
+  const stages=[...document.querySelectorAll(".stage")]; stages.forEach(s=>s.classList.remove("active","done"));
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, dt = reduce?60:420;
+  let i=0;
+  const tick=()=>{
+    if(i>0) { stages[i-1].classList.remove("active"); stages[i-1].classList.add("done"); }
+    if(i<stages.length){ stages[i].classList.add("active"); i++; setTimeout(tick, dt); return; }
+    const snap = JSON.parse(JSON.stringify({year:state.year,rps:state.rps,batt:state.batt,res:state.res,feat:state.feat}));
+    const keys = state.be==="compare"?["calliope","gridpath","pypsa"]:[state.be];
+    state.ran = {be:state.be, data:Object.fromEntries(keys.map(k=>[k,compute(k,snap)]))};
+    state.busy=false; state.stale=false; renderAll();
+  };
+  tick();
+}
+
+// wiring
+document.querySelectorAll("#backendSeg button").forEach(b=>b.addEventListener("click",()=>{
+  if(state.be===b.dataset.be) return; state.be=b.dataset.be;
+  document.querySelectorAll(".stage").forEach(s=>s.classList.remove("active","done"));
+  changed();
+}));
+$("runBtn").addEventListener("click", run);
+$("year").addEventListener("change", e=>{state.year=+e.target.value; changed();});
+$("res").addEventListener("change", e=>{state.res=e.target.value; changed();});
+$("rps").addEventListener("input", e=>{state.rps=+e.target.value; $("rpsV").textContent=state.rps+"%"; changed();});
+$("batt").addEventListener("input", e=>{state.batt=+e.target.value; $("battV").textContent="$"+state.batt+"/kWh"; changed();});
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected", x===b));
+  $("paneCode").hidden = b.dataset.tab!=="code"; $("paneMap").hidden = b.dataset.tab!=="map";
+}));
+const tip=$("tip");
+document.addEventListener("mousemove", e=>{
+  const t = e.target.closest && e.target.closest("[data-tip]");
+  if(!t){ tip.hidden=true; return; }
+  const [n,v,be]=t.dataset.tip.split("|");
+  tip.innerHTML=`${be} · ${n}: <b>${v}</b>`; tip.hidden=false;
+  tip.style.left=Math.min(e.clientX+12, innerWidth-tip.offsetWidth-8)+"px"; tip.style.top=(e.clientY+14)+"px";
+});
+
+// open in a realistic state: a finished Calliope run
+state.ran = {be:"calliope", data:{calliope:compute("calliope", state)}};
+renderAll();
+document.querySelectorAll(".stage").forEach(s=>s.classList.add("done"));
+</script>
+
+<!-- portfolio: back link -->
+<a href="../index.html#hseo" style="position:fixed;right:16px;bottom:16px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:#4f7a2c;color:#fff;font:600 14px/1 system-ui,-apple-system,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">← Back to the loʻi</a>
+</body></html>

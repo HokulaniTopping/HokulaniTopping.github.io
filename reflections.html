@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICS 601 Seminar Reflections · Hōkūlani Topping</title>
+<style>
+  :root { --paper:#f6f1e4; --ink:#2b3a32; --muted:#6b7b70; --grass:#86b552; --bank-dark:#4f7a2c; --water:#b0936f; }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); font-family:"Helvetica Neue",Arial,sans-serif; line-height:1.6;
+         background:linear-gradient(180deg,#dfeaea 0,#eef0e4 220px,var(--paper) 480px); }
+  header { padding:28px 5vw 18px; max-width:860px; margin:0 auto; }
+  .back { display:inline-flex; gap:6px; padding:8px 14px; border:2px solid var(--bank-dark); border-radius:999px;
+           color:var(--ink); text-decoration:none; font-size:14px; background:#fffaf0; }
+  .back:hover { background:#fff1d6; }
+  h1 { font:600 clamp(28px,4.5vw,42px)/1.15 Georgia,serif; margin:18px 0 8px; }
+  .intro { color:var(--muted); margin:0; max-width:62ch; }
+  nav.toc { margin-top:16px; display:flex; flex-wrap:wrap; gap:8px; }
+  nav.toc a { font-size:14px; color:var(--ink); background:#fffaf0; border:1px solid #d9d2bd; border-radius:999px; padding:4px 12px; text-decoration:none; }
+  main { max-width:860px; margin:0 auto; padding:0 5vw 64px; }
+  h2 { font:600 24px Georgia,serif; margin:34px 0 14px; padding-bottom:6px; border-bottom:3px solid var(--grass); }
+  .card { background:#fffdf7; border:1px solid #e3dcc6; border-left:6px solid var(--grass); border-radius:14px; padding:20px 24px; margin-bottom:18px; box-shadow:0 3px 0 #0000000d; }
+  .meta { margin:0; font-size:14px; color:var(--muted); }
+  .date { display:inline-block; background:var(--bank-dark); color:#fff; font-weight:600; font-size:12px; padding:2px 9px; border-radius:999px; margin-right:6px; }
+  .org { color:var(--muted); }
+  .card h3 { font:600 20px/1.3 Georgia,serif; margin:8px 0 10px; }
+  .card p { margin:0 0 12px; }
+  .scribe { background:#eef5e4; border-radius:10px; padding:10px 14px; }
+  .scribe a { color:var(--bank-dark); font-weight:600; }
+  .label { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--bank-dark); margin:14px 0 4px !important; }
+  figure { margin:14px 0; }
+  figure img { width:100%; height:auto; border:1px solid #e3dcc6; border-radius:10px; display:block; }
+  figcaption { font-size:13px; color:var(--muted); margin-top:6px; }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:0 0 40px; }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html#school">← Back to the loʻi</a>
+  <h1>ICS 601 Seminar Reflections</h1>
+  <p class="intro">My reflections on the guest talks and workshops from ICS 601 · Applied Computing Industry Seminar, Fall 2026, University of Hawaiʻi at Mānoa.</p>
+  <nav class="toc"><a href="#talks">Guest talks</a><a href="#workshops">Workshops</a></nav>
+</header>
+<main>
+  <h2 id="talks">Guest talks</h2>
+  <article class="card">
+  <p class="meta"><span class="date">Nov 18</span> Sanjiv Nathwani</p>
+  <h3>AI and the Transformation of Work: Career Threats and Opportunities</h3>
+  <p>I really liked how Sanjiv approached AI as something that changes the way we work rather than just a tool that makes certain tasks easier. One thing that stood out to me was his explanation of Applied AI and how organizations need to rethink their workflows instead of just adding AI into processes that already exist. I also liked the discussion about how AI and people should work together, especially because I think human judgment and critical thinking are still really important even as AI becomes more capable. The part about AI potentially affecting entry-level jobs was also interesting to me because I am still early in my career as a software engineer, so it made me think about how the industry might change and what skills I should focus on developing.</p>
+<p>I also enjoyed writing the scribe for this talk because it gave me a chance to organize everything he discussed and connect it to my own experiences working with AI. There were a lot of different topics covered, so I liked being able to go back through the discussion and think more about some of the ideas instead of just listening to them once. I especially connected with his points about work engineering because a lot of my own projects involve more than just writing code. I work with clients, figure out what they need, decide how to approach a project, and determine where AI can actually be useful. Overall, I enjoyed this talk because it connected directly to the work I am already doing and gave me a different perspective on how my role as a software engineer might continue to evolve.</p>
+  <p class="scribe">I was the scribe for this talk. <a href="https://docs.google.com/document/d/1X1fFpULuh53fEafPYZVHeoOb8ydsTqvOPjdf6oJamhY/view" target="_blank" rel="noopener">Read my full scribe ↗</a></p>
+</article><article class="card">
+  <p class="meta"><span class="date">Oct 21</span> Francisco Gonzalez <span class="org">· Google</span></p>
+  <h3>AI in the Cloud: Data Sovereignty, Infrastructure, and Real-World Tradeoffs</h3>
+  <p>I really enjoyed Francisco’s talk. His background in ecology gave him an interesting way of seeing software: like natural ecosystems, it’s made of connected parts that you have to understand to build something that lasts. He also explains hard topics clearly. For example, he summed up containerization as being able to run the same thing locally or in the cloud without changing it.</p>
+<p>I liked his balanced view of AI. He doesn’t think it’s as scary as the headlines say, but he urged care about where data lives and which models can access it. His idea of finding the “smallest unit of intelligence” for a problem stuck with me: sometimes a simple rule-based system is better than an LLM. I also share his concern that relying on AI without understanding our own applications could create a new wave of technical debt.</p>
+<p>My biggest takeaway was to be the architect of what we build: keep the big picture in mind, and be able to explain why each piece is there, not just how the pieces fit together.</p>
+  
+</article><article class="card">
+  <p class="meta"><span class="date">Oct 14</span> Charles Dickens <span class="org">· Snorkel AI</span></p>
+  <h3>Evaluations: How Industry Tests Models Before and After Deployment</h3>
+  <p>Charlie Dickens’ talk on benchmarking agents changed how I think about measuring AI. Before, I assumed the fix was to make tests harder. He convinced me the real problem is that we’re bad at guessing what’s hard for a model in the first place. That matches what I’ve seen. On a small scale, a project can feel impossible, I give the write-up to an LLM, and five minutes later it’s done. So when he said models are improving faster than we can test them, it felt like he was describing something I deal with all the time. I liked how he split good benchmarks into science and art. The science part felt like common sense once he said it: keep experts involved, use a wide mix of problems, leave room for models to improve, and grade the quality of the work, not just whether it passed. The Senior SWE-Bench example stood out most, because it grades whether the code is maintainable. I think that’s the right call. Code that passes the tests but is a mess to work with isn’t good code, and I’m glad someone is trying to measure that.</p>
+<p>The art part was where I learned the most. I hadn’t really thought about what makes some benchmarks stick around while others get forgotten. His point that ease of use matters, and that people won’t use a benchmark if it’s a pain to run, makes a lot of sense to me. His ideas for what comes next felt like the right direction, especially testing work that has no single right answer. That’s where AI is headed, and it’s the hardest part to measure. My main takeaway is that he gave a strong set of principles but not a step-by-step framework for building new benchmarks. I think that’s what’s missing right now. If people had a shared framework to follow, testing would have a better chance of keeping up with how fast these models are improving.</p>
+  
+</article><article class="card">
+  <p class="meta"><span class="date">Oct 7</span> Meilin Zhan <span class="org">· Airbnb</span></p>
+  <h3>Loop Engineering: Building AI Systems That Act, Evaluate and Improve</h3>
+  <p>I really enjoyed Meilin Zhan’s talk on loop engineering, mostly because it gave me a clear way to think about AI agents that I didn’t have before.  The idea that a model just produces an output, while an agent has to deal with the consequences of what it does, really stuck with me.  So did the framing of agency, feedback, and control: what the system can do, how it knows it’s succeeding, and when it should stop or hand things back to a human.  That feels like exactly the set of questions I should be asking before bringing agents into the servers and scientific data workflows that I help maintain.  I also liked the practical side.  Seeing a Codex run go from a plain request to a pull request, with the harness handling context, tools, and verification, made the whole thing feel a lot less like a black box.  The idea of turning repeated failures into reusable skills and tests also made a lot of sense to me, coming from older workflows where we fix the same problems over and over.  The section on running LLMs locally was probably my favorite, since keeping data on our own machines is a big deal for us.  The tips on starting with a smaller 4-bit model, leaving memory headroom, and picking between LM Studio and Ollama make it feel like something I could actually try this week.</p>
+  
+</article><article class="card">
+  <p class="meta"><span class="date">Sep 30</span> Anthony Maisonet <span class="org">· Holocron Security</span></p>
+  <h3>AI Security: Adversarial Testing, Misuse, and Defense in High-Stakes Settings</h3>
+  <p>Today’s seminar with Anthony Maisonet of Holocron was a candid, wide-ranging look at AI and cybersecurity. His main point was that being compliant is not the same as being secure. Checklists like CMMC, HIPAA, and ATO packages can produce a clean audit for a system that is still exposed, and security in practice tends to react to problems rather than prevent them. People remain the weakest link, as examples like a TS/SCI holder on home WiFi or a law firm pasting legal information into an LLM showed, and undertrained AI agents may become the next one, with failures that aren’t always easy to spot. That made the discussion feel very real for those of us who maintain aging servers, backups, and long-running scientific workflows while starting to adopt AI tools. It also raised the question of whether in-house IT and outside MSSPs (managed security service providers), which are often not liable when something goes wrong, are enough. Anthony suggested that strong AI governance might mean building your own LLMs, though compute alone can run around $40k a month for a small firm. The most forward-looking idea was AI provenance: tracing the causal path through a model’s reasoning so its outputs can be explained and reproduced instead of just trusted, which governance and ATO processes will likely require someday. He also gave an honest view of Hawaiʻi, where local cybersecurity is a decade or more behind and even a strong startup like Holocron (founded in 2016 after an incident in Ukraine) has to look to the mainland to grow. Still, the growing number of DoD-sponsored UH capstones suggests real demand. The overall takeaway was that before AI agents get access to critical systems, the infrastructure, security practices, and people underneath need to be ready, and the talk left many of us thinking about our own digital footprints.</p>
+  
+</article><article class="card">
+  <p class="meta"><span class="date">Sep 16</span> Thomas Decloedt <span class="org">· Webco Hawaii</span></p>
+  <h3>Data Democracy Through Data Warehousing</h3>
+  <p>I love hearing people’s stories about how they got into technology. It’s always interesting to see how everyone took a different path to get to where they are today. I think almost everyone I’ve met has had a unique experience getting into the field.</p>
+<p>I really enjoyed hearing this talk because, for me, there’s always a question when I’m learning about a new area of technology: “How would this actually be used to solve a real-world problem?” I don’t know much about business or how it operates, so hearing him talk about the technologies he uses, what his day-to-day work looks like, and what he is working toward as a data engineer in this type of business was especially interesting. It helped put everything into perspective and gave me a better understanding of how the technical skills we learn can be applied in a real-world setting.</p>
+<p>It also really goes to show how diverse the technology field is. With every project, there’s an opportunity to learn something new, not just about technology itself, but about an entirely different subject or industry. That’s one of the things I find so interesting about working in tech.</p>
+  
+</article><article class="card">
+  <p class="meta"><span class="date">Sep 9</span> David Lim <span class="org">· Tatsu Works</span></p>
+  <h3>Working in the Agentic Era</h3>
+  <p>I really enjoyed David’s talk, not only because of what he talked about, but because of the way he talked about it. I really appreciate when people are able to talk about their work in a way that feels real and relatable instead of relying on a lot of technical jargon. Sometimes when people talk about AI and software development, they use so many big words that I feel like I am supposed to already understand everything before I can even understand the point they are making. I liked that David did the opposite of that. When he talked about how you do not need to already know everything or have every skill in order to work with AI, and that part of the point is to use AI to help you build those skills, it felt like something a real person would actually say. It made AI feel less intimidating and more like a tool that I can learn by actually using. I also found his ideas about the future of software development really interesting, especially his point about spending more time improving the processes and systems that allow AI to do more of the work. His discussion of token efficiency also stood out to me because it reminded me of how software development has always tried to measure productivity. Lines of code were once used as a way to measure how much a developer was producing, but eventually we realized that more code does not necessarily mean better development. I think there is a similar shift happening with AI and tokens, where simply using more tokens is not what matters anymore, but rather how effectively you use them to accomplish something. Overall, I think what made David’s talk so engaging for me was that he was able to discuss these complicated changes in software development without making them feel complicated, and that made his perspective on AI feel much more practical and relevant to me.</p>
+  
+</article>
+  <h2 id="workshops">Workshops</h2>
+  <article class="card">
+  <p class="meta"><span class="date">Nov 4</span> Workshop</p>
+  <h3>LLM Observability and Evaluations with Pydantic Logfire</h3>
+  <p>My work from the workshop: comparing evaluation runs of the ICS 601 course assistant before and after a fix, and a Logfire dashboard tracking it.</p><figure><a href="reflections/s11-eval-before-after.png" target="_blank"><img src="reflections/s11-eval-before-after.png" alt="Evaluation runs before and after the fix: cases passed went from 75% to 100%, and assertions from 88% to 100%." loading="lazy"></a><figcaption>Evaluation runs before and after the fix: cases passed went from 75% to 100%, and assertions from 88% to 100%.</figcaption></figure><figure><a href="reflections/s11-dashboard.png" target="_blank"><img src="reflections/s11-dashboard.png" alt="My Logfire dashboard for the ICS 601 course assistant: tokens per question, latency, tool calls, eval pass rate and tokens per model." loading="lazy"></a><figcaption>My Logfire dashboard for the ICS 601 course assistant: tokens per question, latency, tool calls, eval pass rate and tokens per model.</figcaption></figure>
+  
+</article><article class="card">
+  <p class="meta"><span class="date">Sep 23</span> Workshop</p>
+  <h3>Data Access and Role-Based Controls with Chat Agents</h3>
+  <p>My work from the workshop: a chat assistant connected to an office records database, answering a question with its tool evidence.</p><figure><a href="reflections/s05-role-based-access.png" target="_blank"><img src="reflections/s05-role-based-access.png" alt="The chat assistant answering “Is Morgan Chen expected on 2026-09-21, and who is the host?” from the database." loading="lazy"></a><figcaption>The chat assistant answering “Is Morgan Chen expected on 2026-09-21, and who is the host?” from the database.</figcaption></figure>
+  
+</article><article class="card">
+  <p class="meta"><span class="date">Sep 2</span> Workshop</p>
+  <h3>LLM APIs: Experimenting with Temperature, Top-P, and Top-K</h3>
+  <p class="label">Reflection</p>
+<p>I tested temp</p>
+<p>I predicted that the higher temp would make more creative ideas and be more false</p>
+<p>When I ran it, it turned out that a temp of 0.0 and 1.2 produced the exact same results.</p>
+<p>I recommend a lower temperature for Information retrieval as it is less creative and it can grab facts as they are.</p>
+<p class="label">Bonus</p>
+<p>Before running the code, I predicted that a low reasoning would be more accurate because there are certain parameters that are set and if the situation does not fall in those parameters, then their late assignments should not be accepted.  Although, it depends on how lenient the professor wanted to be (this doesnt have anything to do with the model reasoning unless specified).</p>
+<p>After running it, every reasoning level returned the same results.  For a task this constrained, and on a sample this small, the cheaper option is the better choice: the added reasoning showed no gain in accuracy, so the extra cost buys nothing.  I would treat that conclusion as temporary, though a larger set of cases, especially ambiguous ones, would be a fairer test of whether higher reasoning ever earns its cost.</p>
+  
+</article><article class="card">
+  <p class="meta"><span class="date">Aug 26</span> Course launch <span class="org">· Ethan Chung, UH</span></p>
+  <h3>Syllabus, Introduction to the Professional Program, and Evolution of AI</h3>
+  <p class="label">Reading question</p>
+<p><em>What responsibilities belong to the model, the agent harness, and the human supervising the system?</em></p>
+<p>Models responsibilities: The model is the core cognitive work, language understanding, reasoning, generation, and learned representations. The model does NOT provide moral judgement or guarantee correctness.  Human feedback “shapes patterns of behavior; it does not give a model moral judgment.”</p>
+<p>Agent harness responsibilities: The harness handles the operational layer which supplies context, tools, memory, permissions, an execution loop, and verification.</p>
+<p>Human responsibilities: This reading puts humans with the highest stakes decisions.  The backbone to all the rules and permissions (harness).  A reliable workflow require a human approval for consequential actions.  Humans are responsible for evaluations — deciding whether outputs are actually correct and trustworthy.</p>
+  
+</article>
+</main>
+<footer>Hōkūlani Topping · ICS 601, Fall 2026</footer>
+</body>
+</html>

@@ -533,9 +533,9 @@
             url: "https://docs.google.com/document/d/1X1fFpULuh53fEafPYZVHeoOb8ydsTqvOPjdf6oJamhY/view",
           },
           {
-            name: "Reflection: AI and the Transformation of Work",
-            about: "What stuck with me from Sanjiv's talk: rethinking workflows around AI, and what it means for me as an early-career software engineer.",
-            url: "https://docs.google.com/document/d/1PieaBO2I2oHTTbjy7-5DgtMZnXakONNiF_lwKcb3gK4/view",
+            name: "ICS 601 Seminar Reflections",
+            about: "My reflections on every ICS 601 guest talk, from David Lim to Sanjiv Nathwani, plus my workshop work.",
+            url: "reflections.html",
           },
         ],
       },
@@ -741,7 +741,8 @@
             const isCode = /github\.com/i.test(p.url);
             const isLocal = !/^https?:/i.test(p.url);
             const isDoc = /docs\.google\.com/i.test(p.url);
-            const action = isCode ? "view the code" : isDoc ? "read it" : isLocal ? "try the interactive demo" : "open the demo";
+            const isReading = isDoc || /reflections\.html$/.test(p.url);
+            const action = isCode ? "view the code" : isReading ? "read it" : isLocal ? "try the interactive demo" : "open the demo";
             plant.href = p.url;
             if (!isLocal) {
               plant.target = "_blank";

@@ -4,3 +4,6 @@
 !index.html
 !hseo/
 !hseo/*.html
+!reflections.html
+!reflections/
+!reflections/*.png
